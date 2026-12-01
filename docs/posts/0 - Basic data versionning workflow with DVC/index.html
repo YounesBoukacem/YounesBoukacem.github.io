@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="dcterms.date" content="2026-11-24">
-<meta name="description" content="This post describes a basic workflow for data versioning using DVC.">
+<meta name="description" content="This post describes the basics of managing data files using the DVC tool via a step-by-step example.">
 
-<title>0 - Basic data versionning workflow with DVC – Younes Boukacem</title>
+<title>0 - Basic management workflow for data files with DVC – Younes Boukacem</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -80,14 +80,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-3218d7d29a29f08bc4fdf3802c3e3ca5.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-77dfa5eb896560849ad962ed2a5f1f72.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-5c0184de43ae87bcc742ed62326c05dc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-77dfa5eb896560849ad962ed2a5f1f72.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-65684dc6299928edff309b30df2be5f9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-5a9e5c65fb4655210045f21a34b74e6c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-65684dc6299928edff309b30df2be5f9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -115,6 +115,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
+<script>
+  // Only on the local preview server, not the published site
+  if (["localhost", "127.0.0.1"].includes(location.hostname)) {
+    const key = "scroll:" + location.pathname;
+
+    window.addEventListener("beforeunload", () => {
+      sessionStorage.setItem(key, window.scrollY);
+    });
+
+    window.addEventListener("load", () => {
+      const y = sessionStorage.getItem(key);
+      if (y !== null) window.scrollTo(0, Number(y));
+    });
+  }
+</script>
 
 
 <link rel="stylesheet" href="../../styles.css">
@@ -348,9 +363,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
-  <li><a href="#goals-of-the-mini-project" id="toc-goals-of-the-mini-project" class="nav-link" data-scroll-target="#goals-of-the-mini-project">Goals of the mini-project</a></li>
-  <li><a href="#methodology" id="toc-methodology" class="nav-link" data-scroll-target="#methodology">Methodology</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">1</span> Introduction</a></li>
+  <li><a href="#plan-of-the-post" id="toc-plan-of-the-post" class="nav-link" data-scroll-target="#plan-of-the-post"><span class="header-section-number">2</span> Plan of the post</a></li>
+  <li><a href="#sec-DVC-crash-course" id="toc-sec-DVC-crash-course" class="nav-link" data-scroll-target="#sec-DVC-crash-course"><span class="header-section-number">3</span> Crash course on DVC via a minimal example</a>
+  <ul class="collapse">
+  <li><a href="#prologue" id="toc-prologue" class="nav-link" data-scroll-target="#prologue"><span class="header-section-number">3.1</span> Prologue</a></li>
+  <li><a href="#setting-up-a-dvc-project" id="toc-setting-up-a-dvc-project" class="nav-link" data-scroll-target="#setting-up-a-dvc-project"><span class="header-section-number">3.2</span> Setting up a DVC project</a></li>
+  <li><a href="#managing-data-files-with-dvc" id="toc-managing-data-files-with-dvc" class="nav-link" data-scroll-target="#managing-data-files-with-dvc"><span class="header-section-number">3.3</span> Managing data files with DVC</a></li>
+  <li><a href="#syncing-the-data-files-with-a-remote-storage" id="toc-syncing-the-data-files-with-a-remote-storage" class="nav-link" data-scroll-target="#syncing-the-data-files-with-a-remote-storage"><span class="header-section-number">3.4</span> Syncing the data files with a remote storage</a></li>
+  </ul></li>
+  <li><a href="#sec-mini-project" id="toc-sec-mini-project" class="nav-link" data-scroll-target="#sec-mini-project"><span class="header-section-number">4</span> Mini-project: Setting up DVC on an Android device</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion"><span class="header-section-number">5</span> Conclusion</a></li>
   </ul>
 </nav>
     </div>
@@ -360,7 +383,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">0 - Basic data versionning workflow with DVC</h1>
+<h1 class="title">0 - Basic management workflow for data files with DVC</h1>
   <div class="quarto-categories">
     <div class="quarto-category">software</div>
     <div class="quarto-category">data science</div>
@@ -369,7 +392,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div>
   <div class="description">
-    This post describes a basic workflow for data versioning using DVC.
+    This post describes the basics of managing data files using the DVC tool via a step-by-step example.
   </div>
 </div>
 
@@ -393,36 +416,440 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <hr>
-<section id="introduction" class="level1">
-<h1>Introduction</h1>
-<p>I wondered if there was some software that would allow to manage data files with the same ease (ease…) that Git provides for managing code files.</p>
-<p>My quest quickly led me to find DVC, which stands for “Data Version Control”. The project website can be found at <a href="https://dvc.org/" class="uri">https://dvc.org/</a>, and the GitHub repository is at <a href="https://github.com/iterative/dvc" class="uri">https://github.com/iterative/dvc</a>.</p>
-<p>I gave it a go through a mini project, thus learning the basic workflow of DVC. In this post, I will try to explain what I actually did. I hope this can serve as a quick kickstart reference for anyone who wants to get learn DVC.</p>
+<section id="introduction" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Introduction</h1>
+<p>I wondered if there was some software that would allow me to manage data files with the same ease (ease…) that Git provides for managing code files.</p>
+<p>My quest led me to find a tool named <em>DVC</em>, which stands for “Data Version Control”. The project’s website can be found at <a href="https://dvc.org/" class="uri">https://dvc.org/</a>, and the GitHub repository is at <a href="https://github.com/treeverse/dvc" class="uri">https://github.com/treeverse/dvc</a>.</p>
+<p>I decided to give it a go through a personal mini-project (managing the editing of pdf books, more on that later…), and I found it to be particularly well suited and easy to use.</p>
+<p>This motivated me to write this post, in which I will try to explain what I learned via an “end-to-end example” approach. I hope it will serve as a valuable kickstart reference for anyone who wants to learn DVC.</p>
 </section>
-<section id="goals-of-the-mini-project" class="level1">
-<h1>Goals of the mini-project</h1>
-<p>I am planning on reading and <strong>editing</strong> a few pdf books in the upcoming months. A natural idea to save my progress would be a versioning system, but since pdfs are binary files, I cannot use barebone Git for this, and this is where DVC makes its entrance.</p>
-</section>
-<section id="methodology" class="level1">
-<h1>Methodology</h1>
-<p>DVC is a command line tool just like git, and it is meant to be used alongside git according to a “workflow”. The workflow is as follows:</p>
+<section id="plan-of-the-post" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Plan of the post</h1>
+<p>I will have two main sections in this post:</p>
 <ol type="1">
-<li><p>As usual, we first create our working directory, which I’ll call <code>education</code>, and we git initialize it:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> ~/education</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/education</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> init .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
-<li><p>Then, we initialize DVC in our wokring directory, which looks just like we do in git:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">dvc</span> init</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
-<li><p>Now, here is the idea behind managing data files with DVC:</p>
+<li><a href="#sec-DVC-crash-course" class="quarto-xref">Section&nbsp;3</a>: This will be a crash course where I explain the basics of DVC using a minimal “dummy” example which will demonstrate the essentials:
 <ul>
-<li><p>say we have a data file <code>./book.pdf</code> that we want to manage with DVC. Instead of adding <code>./book.pdf</code> to git via our usual <code>git add ./book.pdf</code> command (like we would do with text files), we add it to DVC via a very look-alikey command: <code>dvc add ./book.pdf</code>.</p></li>
-<li><p>This will create a new text file <code>./book.pdf.dvc</code> (right next to where <code>./book.pdf</code> is located) which will act as a “pointer” to the actual data file <code>./book.pdf</code>.</p></li>
-<li><p>I say “pointer” because the <code>./book.pdf.dvc</code> file will contain a hash of the actual data file <code>./book.pdf</code>, thus “linking” or “pointing” to the latter uniquely.</p></li>
-<li><p>Then, since the <code>./book.pdf.dvc</code> file is just a regular text file, we can add it to git via <code>git add ./book.pdf.dvc</code>, thus creating a commit that holds a light textual pointer that links to the heavy data file: <code>./book.pdf.dvc *&gt; ./book.pdf</code>.</p></li>
-<li><p>At the same time, the moment we do <code>dvc add ./book.pdf</code>, in addition to creating the pointer file</p></li>
+<li>setting up a DVC project</li>
+<li>managing data files with DVC</li>
+<li>syncing them with a remote storage</li>
 </ul></li>
+<li><a href="#sec-mini-project" class="quarto-xref">Section&nbsp;4</a>: I will explain what I did in my personal mini-project, which is about managing the editing of pdf books. <strong>A quick note on this</strong>: The same DVC concepts explained in the previous section, i.e. <a href="#sec-DVC-crash-course" class="quarto-xref">Section&nbsp;3</a>, will be used here, so there is nothing really new on “how to use DVC”. The real additional value of this section is that I will explain how you can set up DVC on an android device, which is rather uncommon, but which I nonetheless needed for my mini-project.</li>
 </ol>
-<p>The actual data file will be moved to a hidden directory <code>.dvc/cache</code> in the working directory, and the pointer file <code>./book.pdf.dvc</code> will be added to git instead of the actual data file. <code>bash     dvc add book.pdf</code></p>
+</section>
+<section id="sec-DVC-crash-course" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Crash course on DVC via a minimal example</h1>
+<section id="prologue" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="prologue"><span class="header-section-number">3.1</span> Prologue</h2>
+<p>DVC is a command line tool just like Git, and it is designed to be used <em>alongside</em> Git, and not <em>instead of</em> Git, by following a “workflow”. Thus, the idea is that: inside your usual Git-managed project folder, you can use DVC to manage your data files, while Git will manage your code files. This is the main idea behind DVC.</p>
+<p>With that being said, let’s jump into the example.</p>
+</section>
+<section id="setting-up-a-dvc-project" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="setting-up-a-dvc-project"><span class="header-section-number">3.2</span> Setting up a DVC project</h2>
+<p>First, let’s create our project folder, which I’ll call <code>learn_DVC</code>, and let’s initialize it with Git and a remote GitHub repository (the usual stuff …):</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Terminal session: setting up the Git repo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>bash</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-filename="bash"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> init</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre><code>Initialized empty Git repository in /path/to/learn_DVC/.git/</code></pre>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>bash</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" data-filename="bash"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> remote add origin https://github.com/YounesBoukacem/learn_DVC.git</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> remote <span class="at">-v</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre><code>origin  https://github.com/YounesBoukacem/learn_DVC.git (fetch)
+origin  https://github.com/YounesBoukacem/learn_DVC.git (push)</code></pre>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>bash</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-filename="bash"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> status</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre><code>On branch main
+
+No commits yet
+
+Untracked files:
+(use "git add &lt;file&gt;..." to include in what will be committed)
+        README.md
+
+nothing added to commit but untracked files present (use "git add" to track)</code></pre>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>bash</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" data-filename="bash"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> status</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre><code>On branch main
+
+No commits yet
+
+Changes to be committed:
+(use "git rm --cached &lt;file&gt;..." to unstage)
+        new file:   README.md</code></pre>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>bash</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" data-filename="bash"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"Initial commit: Added README.md"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre><code>[main (root-commit) 2c03da7] Initial commit: Added README.md
+1 file changed, 3 insertions(+)
+create mode 100644 README.md</code></pre>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>bash</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11" data-filename="bash"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> push <span class="at">-u</span> origin main</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre><code>Enumerating objects: 3, done.
+Counting objects: 100% (3/3), done.
+Delta compression using up to 12 threads
+Compressing objects: 100% (2/2), done.
+Writing objects: 100% (3/3), 333 bytes | 333.00 KiB/s, done.
+Total 3 (delta 0), reused 0 (delta 0), pack-reused 0
+To https://github.com/YounesBoukacem/learn_DVC.git
+* [new branch]      main -&gt; main
+branch 'main' set up to track 'origin/main'.</code></pre>
+</div>
+</div>
+<p>By now, you should have the following:</p>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="local_git_init.png" class="border shadow-sm rounded img-fluid figure-img"></p>
+<figcaption>Local project folder</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="github_remote_git_init.png" class="border shadow-sm rounded img-fluid figure-img"></p>
+<figcaption>Remote GitHub repository</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<!-- 
+State of the local project folder and the remote GitHub repository after initializing the Git repo and pushing the initial "README.md" commit. -->
+</div>
+</div>
+</div>
+<p>Now, let’s create a dummy data file called <code>corpus.csv</code> with the following content:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>corpus.csv</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13" data-filename="corpus.csv"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>entry,text</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>1,This is the first text of the dummy corpus</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Here is a visual on the project folder now:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="local_created_corpus.png" class="border shadow-sm rounded img-fluid figure-img"></p>
+<figcaption>Local project folder after creating the corpus</figcaption>
+</figure>
+</div>
+<p>As you can see in the screenshot above, the <code>corpus.csv</code> file I just created is not tracked by Git, which is the right thing to have, because it is a data file, and we want to manage it with DVC instead of Git. Let’s thus go ahead and initialize DVC in our project folder, which resembles the way we initialize Git:</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Terminal session
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>bash</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14" data-filename="bash"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">dvc</span> init <span class="co"># enter this command at the root of your project folder, as you would do with git init</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre><code>Initialized DVC repository.
+
+You can now commit the changes to git.
+
++---------------------------------------------------------------------+
+|                                                                     |
+|        DVC has enabled anonymous aggregate usage analytics.         |
+|     Read the analytics documentation (and how to opt-out) here:     |
+|             &lt;https://dvc.org/doc/user-guide/analytics&gt;              |
+|                                                                     |
++---------------------------------------------------------------------+
+
+What's next?
+------------
+- Check out the documentation: &lt;https://dvc.org/doc&gt;
+- Get help and share ideas: &lt;https://dvc.org/chat&gt;
+- Star us on GitHub: &lt;https://github.com/treeverse/dvc&gt;</code></pre>
+</div>
+</div>
+<p>Here is a visual on the project folder now:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="dvc_init.png" class="border shadow-sm rounded img-fluid figure-img"></p>
+<figcaption>Local project folder after initializing DVC</figcaption>
+</figure>
+</div>
+<p>We can see that initializing DVC created two new items in the project folder:</p>
+<ul>
+<li><p>A folder called <code>.dvc/</code>: This folder will contain various DVC-managed configuration files and, most importantly, it will also contain the DVC cache, which is where DVC will store the actual data files that we manage with it. More on that later.</p></li>
+<li><p>A file called <code>.dvcignore</code>: This file is used to specify files and directories that should be ignored by DVC.</p></li>
+</ul>
+<p>We have now finished setting up our DVC project, and we are ready to start managing data files with DVC.</p>
+</section>
+<section id="managing-data-files-with-dvc" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="managing-data-files-with-dvc"><span class="header-section-number">3.3</span> Managing data files with DVC</h2>
+<p>Here is the general “workflow” behind managing data files with DVC:</p>
+<ul>
+<li><p>In general, whenever we have a data file such as our <code>corpus.csv</code> file, instead of doing the usual:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>bash</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16" data-filename="bash"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add corpus.csv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>we do:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>bash</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17" data-filename="bash"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">dvc</span> add corpus.csv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></li>
+<li><p>When we do so, DVC will, grosso modo, execute the following set of actions:</p>
+<ol type="1">
+<li><p>It creates a copy of the <code>corpus.csv</code> file and stores it inside of the DVC cache, which is located at <code>.dvc/cache/</code>.</p></li>
+<li><p>It hashes the content of the <code>corpus.csv</code> file, producing a unique identifier for the file based on its content, and renames the cache copy to that hash.</p></li>
+<li><p>It creates a new text file called <code>corpus.csv.dvc</code> right next to where <code>corpus.csv</code> is located. This text file will contain the hash identifier, and thus act as a “pointer” to the actual data file <code>corpus.csv</code> within the DVC cache.</p></li>
+<li><p>It adds the <code>corpus.csv</code> file to <code>.gitignore</code>, so that Git will ignore it and not track it.</p></li>
+</ol></li>
+<li><p>Then, since the <code>corpus.csv.dvc</code> file is just a regular text file, we can add it to Git via:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>bash</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18" data-filename="bash"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add corpus.csv.dvc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>thus creating a commit that holds a light textual pointer that links to the heavy data file stored in the DVC cache: <code>corpus.csv.dvc -&gt; corpus.csv</code>.</p></li>
+</ul>
+<p>There is more to this, but this is the essence of how DVC works, which I find to be pretty neat. Let’s see this in action with our <code>corpus.csv</code> file, and then we will delve into more details:</p>
+<ol type="1">
+<li><p>Here is a visual after performing the <code>dvc add corpus.csv</code> command:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="dvc_add.png" class="border shadow-sm rounded img-fluid figure-img"></p>
+<figcaption>Local project folder after adding the corpus with DVC</figcaption>
+</figure>
+</div></li>
+<li><p>And now we can add, commit, and push via Git:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="git_after_dvc_add.png" class="border shadow-sm rounded img-fluid figure-img"></p>
+<figcaption>Local project folder after committing with Git the results of DVC</figcaption>
+</figure>
+</div></li>
+</ol>
+<p>The remote Git repository now contains only the <code>corpus.csv.dvc</code> file, which is a light textual pointer to the actual data file <code>corpus.csv</code> that is stored in the DVC cache.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="github_after_dvc_add.png" class="border shadow-sm rounded img-fluid figure-img"></p>
+<figcaption>Remote GitHub repository after committing with Git the results of DVC</figcaption>
+</figure>
+</div>
+</section>
+<section id="syncing-the-data-files-with-a-remote-storage" class="level2" data-number="3.4">
+<h2 data-number="3.4" class="anchored" data-anchor-id="syncing-the-data-files-with-a-remote-storage"><span class="header-section-number">3.4</span> Syncing the data files with a remote storage</h2>
+<p>The real magic begins here: the most important feature that DVC provides is the ability to sync the cache with a remote storage, which can be a cloud storage such as Google Drive, Amazon S3, Azure Blob Storage, etc. This allows us to have a backup of our data files and to share them with others easily.</p>
+<p>To demonstrate this, I will use HuggingFace Hub as a remote storage:</p>
+<ol type="1">
+<li><p>First, I create an S3 bucket on HuggingFace for this project:</p>
+<div class="quarto-layout-panel" data-layout-ncol="3">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="create_hf_s3_bucket_1.png" class="border shadow-sm rounded img-fluid"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="create_hf_s3_bucket_2.png" class="border shadow-sm rounded img-fluid"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="create_hf_s3_bucket_3.png" class="border shadow-sm rounded img-fluid"></p>
+</div>
+</div>
+</div></li>
+<li><p>To interact with this S3 bucket from my local machine, I will need to create an access token on HuggingFace, and generate S3 credentials from that access token:</p>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="hf_token_1.png" class="border shadow-sm rounded img-fluid"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="hf_token_2.png" class="border shadow-sm rounded img-fluid"></p>
+</div>
+</div>
+</div>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="hf_token_3.png" class="border shadow-sm rounded img-fluid"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="hf_token_4.png" class="border shadow-sm rounded img-fluid"></p>
+</div>
+</div>
+</div>
+<p>As the last screenshot shows, HuggingFace directly gives us the AWS profile and credentials to be saved in our local <code>~/.aws/config</code> and <code>~/.aws/credentials</code> files respectively, which we need to do in order to be able to access the S3 bucket from our local machine.</p></li>
+<li><p>Having created the S3 bucket in HuggingFace, and configured the AWS profile and credentials in my home folder, we can now configure DVC in our project folder to use this S3 bucket as a remote storage:</p>
+<p><img src="adding_dvc_remote_and_pushing.png" class="border shadow-sm rounded img-fluid"></p>
+<p>A few explanations on the commands executed in the screenshot above:</p>
+<ul>
+<li><p>The first command is:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>bash</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19" data-filename="bash"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">dvc</span> remote add <span class="at">--default</span> origin s3://learn_dvc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>This adds a new S3 remote entry, named <code>origin</code>, to the DVC configuration, and it points to the S3 URL we created on HuggingFace <code>s3://learn_dvc</code>. As you can see in the screenshot, this command edits the <code>.dvc/config</code> file.</p></li>
+<li><p>Then, we executed this command:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>bash</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20" data-filename="bash"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">dvc</span> remote modify origin endpointurl https://younesboukacem.s3.hf.co</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>This command sets the <code>origin</code> remote we just created to use the endpoint URL of the S3 bucket we created on HuggingFace. As you can see in the screenshot, this command also edits the <code>.dvc/config</code> file.</p></li>
+<li><p>The third command is:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>bash</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21" data-filename="bash"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="ex">dvc</span> remote modify <span class="at">--local</span> origin profile hf</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>This command sets the <code>origin</code> remote we just created to use the AWS profile <code>hf</code> that we stored in our home folder at <code>~/.aws/config</code> and <code>~/.aws/credentials</code>. As you can see in the screenshot, this command edits the <code>.dvc/config.local</code> file, which is not tracked by Git, since it is a user-specific configuration file not meant to be shared with others.</p></li>
+<li><p>Then, we executed this command:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>bash</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22" data-filename="bash"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="ex">dvc</span> push</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>This command pushes the data files from DVC’s cache to the remote storage. In our case, it will push one file: the cached, hash-named copy of our <code>corpus.csv</code> file. The result can be seen in HuggingFace’s S3 bucket:</p>
+<p><img src="hf_s3_after_first_push.png" class="border shadow-sm rounded img-fluid"></p></li>
+<li><p>Finally, we must not forget to add, commit, and push the changes to the DVC configuration file (<code>.dvc/config</code>) via Git.</p></li>
+</ul></li>
+<li><p>Having pushed the data, I demonstrate here how to pull it back from HuggingFace after cloning the GitHub repository as if I were a new collaborator:</p>
+<p><img src="dvc_pull.png" class="border shadow-sm rounded img-fluid"></p></li>
+</ol>
+</section>
+</section>
+<section id="sec-mini-project" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Mini-project: Setting up DVC on an Android device</h1>
+<p>I am planning on reading and annotating some pdf books on my computer, and I would like to save my progress and be able to continue reading them from my phone when I am AFK. DVC is a perfect tool for this. The setup on PC is similar to what I explained in <a href="#sec-DVC-crash-course" class="quarto-xref">Section&nbsp;3</a>, but the setup on Android is a bit more tricky, and I will explain it here:</p>
+<ol type="1">
+<li><p>First, install the Termux app from the Google Play Store. This app provides a shell environment (normally bash) on Android, which we will use to run our terminal commands:</p>
+<p><img src="termux_install.png" class="border shadow-sm rounded img-fluid"></p></li>
+<li><p>When opening Termux, you will land on a shell prompt. While it feels “Linux-like”, Termux doesn’t actually provide a full Linux environment in the traditional sense, as it lacks some libraries that are usually present in a Linux system and which are needed to run some software, including DVC. Thus, we need a containerized Linux environment (like a <code>debian</code> for example) inside Termux, and we can achieve this via the <code>proot-distro</code> package:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>bash</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23" data-filename="bash"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pkg</span> update <span class="kw">&amp;&amp;</span> <span class="ex">pkg</span> upgrade</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pkg</span> install proot-distro</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>pkg</code> is a wrapper for the <code>apt</code> package manager, which is used to install software packages on Termux.</p>
+</div>
+</div></li>
+<li><p>Now, we can install a <code>debian</code> distribution inside Termux via:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>bash</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24" data-filename="bash"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="ex">proot-distro</span> install debian</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></li>
+<li><p>We can now enter the <code>debian</code> distribution via:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>bash</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25" data-filename="bash"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="ex">proot-distro</span> login debian</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></li>
+<li><p>Once inside <code>debian</code>, we install git as well as python utilities:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>bash</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26" data-filename="bash"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="ex">apt</span> update <span class="kw">&amp;&amp;</span> <span class="ex">apt</span> upgrade</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="ex">apt</span> install git pipx</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></li>
+<li><p>We can now install DVC with s3 support via pipx:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>bash</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27" data-filename="bash"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pipx</span> install <span class="st">"dvc[s3]"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></li>
+<li><p>Now that we have a debian container with all required software installed, we can start using Git and DVC inside it to clone our project folder inside our Android phone following the exact same steps as we would do on a regular Linux machine.</p>
+<p>However, before we go ahead and do that, there is a little consideration to take into account: the files that we create from within the debian container will be stored in the container’s filesystem, which is not accessible from outside the container. This means for example that when I pull a pdf book from HuggingFace via DVC, I won’t be able to open it from Android’s default file picker, which is a problem because I want to read the pdf books from my phone.</p>
+<p>To solve this, we can mount a folder from Android’s filesystem into the debian container, so that any file created inside that folder from within the container will be accessible from outside the container. This can be done via the <code>--bind</code> option of the <code>proot-distro login</code> command:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>bash</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28" data-filename="bash"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="bu">exit</span> <span class="co"># Exit the debian container if you are still inside it, and go back to the Termux shell's home folder</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> projects <span class="co"># Create a general purpose `projects` folder. This is the one we will mount into the debian container</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="ex">proot-distro</span> login debian <span class="at">--bind</span> <span class="va">$HOME</span>/projects:/root/projects <span class="co"># Login with the mounted `projects` folder</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></li>
+<li><p>Now, inside <code>debian</code>, you will find the <code>projects</code> folder at <code>/root/projects</code>, and any file created inside it will be accessible from Termux’s home folder, and thus from Android’s default file picker.</p></li>
+</ol>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Don’t forget to configure the <code>~/.aws/config</code> and <code>~/.aws/credentials</code> files inside the debian container, as well as doing <code>dvc remote modify --local origin profile &lt;profile-name&gt;</code>, as explained in <a href="#sec-DVC-crash-course" class="quarto-xref">Section&nbsp;3</a>, so that DVC can access the HuggingFace S3 bucket.</p>
+</div>
+</div>
+</section>
+<section id="conclusion" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Conclusion</h1>
+<p>Maybe one day…in the meantime:</p>
+<p><img src="../../artifacts/mascot.jpeg" class="border shadow-sm rounded img-fluid"></p>
 
 
 </section>

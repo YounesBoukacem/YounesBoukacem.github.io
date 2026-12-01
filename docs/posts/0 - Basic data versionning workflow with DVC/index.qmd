@@ -1,0 +1,386 @@
+---
+title: "0 - Basic management workflow for data files with DVC"
+description: "This post describes the basics of managing data files using the DVC tool via a step-by-step example."
+date: "2026-11-24"
+categories: ["software", "data science"]
+image: "front_image.png"
+syntax-highlighting: github
+number-sections: true
+---
+
+---
+
+# Introduction
+
+I wondered if there was some software that would allow me to manage data files with the same ease (ease...) that Git provides for managing code files.
+
+My quest led me to find a tool named *DVC*, which stands for "Data Version Control". The project's website can be found at <https://dvc.org/>, and the GitHub repository is at <https://github.com/iterative/DVC>.
+
+I decided to give it a go through a personal mini-project (managing the editing of pdf books, more on that later...), and I found it to be particularly adapted and easy to use.
+
+This motivated me to write this post, in which I will try to explain what I learned via an "end-to-end example" approach. I hope it will serve as a valuable kickstart reference for anyone who wants to learn DVC.
+
+# Plan of the post
+
+I will have two main sections in this post:
+
+1.  @sec-DVC-crash-course: This will be a crash course where I explain the basics of DVC using a minimal "dummy" example which will demonstrate the essentials:
+    *   setting up a DVC project
+    *   managing data files with DVC
+    *   syncing them with a remote storage
+
+2.  @sec-mini-project: I will explain what I did in my personal mini-project, which is about managing the editing of pdf books. **A quick note on this**: The same DVC concepts explained in the previous section, i.e. @sec-DVC-crash-course, will be used here, so there is nothing really new on "how to use DVC". The real additional value of this section is that I will explain how you can set up DVC on an android device, which is rather uncommon, but which I nonetheless needed for my mini-project.
+
+# Crash course on DVC via a minimal example {#sec-DVC-crash-course}
+
+## Prologue
+
+DVC is a command line tool just like Git, and it is designed to be used *alongside* Git, and not *instead of* Git, by following a "workflow". Thus, the idea is that: inside your usual Git-managed project folder, you can use DVC to manage your data files, while Git will manage your code files. This is the main idea behind DVC.
+
+With that being said, let's jump into the example.
+
+## Setting up a DVC project
+
+First, let's create our project folder, which I'll call `learn_dvc`, and let's initialize it with Git and a remote GitHub repository (the usual stuff ...):
+
+::: {.callout-note title="Terminal session: setting up the Git repo"}
+
+```{.bash filename="bash"}
+git init
+```
+
+```
+Initialized empty Git repository in /path/to/learn_DVC/.git/
+```
+
+```{.bash filename="bash"}
+git remote add origin https://github.com/YounesBoukacem/learn_DVC.git
+git remote -v
+```
+
+```
+origin  https://github.com/YounesBoukacem/learn_DVC.git (fetch)
+origin  https://github.com/YounesBoukacem/learn_DVC.git (push)
+```
+
+```{.bash filename="bash"}
+git status
+```
+
+```
+On branch main
+
+No commits yet
+
+Untracked files:
+(use "git add <file>..." to include in what will be committed)
+        README.md
+
+nothing added to commit but untracked files present (use "git add" to track)
+```
+
+```{.bash filename="bash"}
+git add .
+git status
+```
+
+```
+On branch main
+
+No commits yet
+
+Changes to be committed:
+(use "git rm --cached <file>..." to unstage)
+        new file:   README.md
+```
+
+```{.bash filename="bash"}
+git commit -m "Initial commit: Added README.md"
+```
+
+```
+[main (root-commit) 2c03da7] Initial commit: Added README.md
+1 file changed, 3 insertions(+)
+create mode 100644 README.md
+```
+
+```{.bash filename="bash"}
+git push -u origin main
+```
+
+```
+Enumerating objects: 3, done.
+Counting objects: 100% (3/3), done.
+Delta compression using up to 12 threads
+Compressing objects: 100% (2/2), done.
+Writing objects: 100% (3/3), 333 bytes | 333.00 KiB/s, done.
+Total 3 (delta 0), reused 0 (delta 0), pack-reused 0
+To https://github.com/YounesBoukacem/learn_DVC.git
+* [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.
+```
+:::
+
+By now, you should have the following:
+
+::: {layout-ncol=2}
+
+![Local project folder](local_git_init.png){.border .shadow-sm .rounded}
+
+![Remote Github repository](github_remote_git_init.png){.border .shadow-sm .rounded}
+
+<!-- 
+State of the local project folder and the remote GitHub repository after initializing the Git repo and pushing the initial "README.md" commit. -->
+
+:::
+
+Now, let's create a dummy data file called `corpus.csv` with the following content:
+
+```{.default filename="corpus.csv"}
+entry,text
+1,This is the first text of the dummy corpus
+```
+
+Here is a visual on the project folder now:
+
+![Local project folder after creating the corpus](local_created_corpus.png){.border .shadow-sm .rounded}
+
+As you can see in the screenshot above, the `corpus.csv` file I just created is not tracked by Git, which is the right thing to have, because it is a data file, and we want to manage it with DVC instead of Git. Let's thus go ahead and initialize DVC in our project folder, which ressembles the way we initialize with Git:
+
+::: {.callout-note title="Terminal session"}
+
+```{.bash filename="bash"}
+dvc init # enter this command at the root of your project folder, as you would do with git init
+```
+
+```
+Initialized DVC repository.
+
+You can now commit the changes to git.
+
++---------------------------------------------------------------------+
+|                                                                     |
+|        DVC has enabled anonymous aggregate usage analytics.         |
+|     Read the analytics documentation (and how to opt-out) here:     |
+|             <https://dvc.org/doc/user-guide/analytics>              |
+|                                                                     |
++---------------------------------------------------------------------+
+
+What's next?
+------------
+- Check out the documentation: <https://dvc.org/doc>
+- Get help and share ideas: <https://dvc.org/chat>
+- Star us on GitHub: <https://github.com/treeverse/dvc>
+```
+
+:::
+
+Here is a visual on the project folder now:
+
+![Local project folder after initializing DVC](dvc_init.png){.border .shadow-sm .rounded}
+
+We can see that initializing DVC created two new items in the project folder:
+
+*   A folder called `.dvc/`: This folder will contain various DVC-managed configuration files and, most importantly, it will also contain the DVC cache, which is where DVC will store the actual data files that we manage with it. More on that later.
+
+*   A file called `.dvcignore`: This file is used to specify files and directories that should be ignored by DVC.
+
+We have now finished setting up our DVC project, and we are ready to start managing data files with DVC.
+
+## Managing data files with DVC
+
+Here is the general "workflow" behind managing data files with DVC:
+
+*   In general, whenever we have a data file such as our `corpus.csv` file, instead of doing the usual:
+    
+    ```{.bash filename="bash"}
+    git add corpus.csv
+    ```
+    we do:
+    
+    ```{.bash filename="bash"}
+    dvc add corpus.csv
+    ```
+
+*   When we do so, DVC will 'grosso-modo' execute the following set of actions:
+
+    1. It creates a copy of the `corpus.csv` file and stores it inside of the DVC cache, which is located at `.dvc/cache/`.
+    
+    2. It hashes the content of the `corpus.csv` file, producing a unique identifier for the file based on its content, and renames the cache copy to that hash.
+    
+    3. It creates a new text file called `corpus.csv.dvc` right next to where `corpus.csv` is located. This text file will contain the hash identifier, and thus act as a "pointer" to the actual data file `corpus.csv` within the DVC cache.
+
+    4. It adds the `corpus.csv` file to `.gitignore`, so that Git will ignore it and not track it.
+
+*   Then, since the `corpus.csv.dvc` file is just a regular text file, we can add it to Git via:
+
+    ```{.bash filename="bash"}
+    git add corpus.csv.dvc
+    ```
+
+    thus creating a commit that holds a light textual pointer that links to the heavy data file stored in the DVC cache: `corpus.csv.dvc -> corpus.csv`.
+
+There is more to this, but this is the essence of how DVC works, which I find to be pretty neat. Let's see this in action with our `corpus.csv` file, and then we will delve into more details:
+
+1.  Here is a visual after performing the `dvc add corpus.csv` command:
+
+    ![Local project folder after adding the corpus with DVC](dvc_add.png){.border .shadow-sm .rounded}
+
+2. And now we can add, commit, and push via Git:
+
+    ![Local project folder after committing with Git the results of DVC](git_after_dvc_add.png){.border .shadow-sm .rounded}
+
+The remot git repository now contains only the `corpus.csv.dvc` file, which is a light textual pointer to the actual data file `corpus.csv` that is stored in the DVC cache.
+
+![Remote GitHub repository after committing with Git the results of DVC](github_after_dvc_add.png){.border .shadow-sm .rounded}
+
+## Syncing the data files with a remote storage
+
+The real magic begins here: the most important feature that DVC provides is the ability to sync the cache with a remote storage, which can be a cloud storage such as Google Drive, Amazon S3, Azure Blob Storage, etc. This allows us to have a backup of our data files and to share them with others easily.
+
+To demonstrate this, I will use HuggingFace Hub as a remote storage:
+
+1.  First, I create an S3 bucket on HuggingFace for this project:
+
+    ::: {layout-ncol=3}
+
+    ![](create_hf_s3_bucket_1.png){.border .shadow-sm .rounded}
+
+    ![](create_hf_s3_bucket_2.png){.border .shadow-sm .rounded}
+
+    ![](create_hf_s3_bucket_3.png){.border .shadow-sm .rounded}
+
+    :::
+
+2.  To interact with this S3 bucket from my local machine, I will need to create an access token on HuggingFace, and generate S3 credentials from that access token:
+
+    ::: {layout-ncol=2}
+
+    ![](hf_token_1.png){.border .shadow-sm .rounded}
+
+    ![](hf_token_2.png){.border .shadow-sm .rounded}
+
+    :::
+
+    ::: {layout-ncol=2}
+
+    ![](hf_token_3.png){.border .shadow-sm .rounded}
+
+    ![](hf_token_4.png){.border .shadow-sm .rounded}
+
+    :::
+
+    As the last screenshot shows, HuggingFace directly gives us the aws profile and credentials to be saved in our local `~/.aws/config` and `~/.aws/credentials` files respectively, which we need to do in order to be able to access the S3 bucket from our local machine.
+    
+3.  Having created the S3 bucket in HuggingFace, and configured the aws profile and credentials in my home folder, we can now configure DVC in our project folder to use this S3 bucket as a remote storage:
+
+    ![](adding_dvc_remote_and_pushing.png){.border .shadow-sm .rounded}
+
+    A few explanations on the commands executed in the screenshot above:
+
+    *   The first command is:
+
+        ```{.bash filename="bash"}
+        dvc remote add --default origin s3://learn_dvc
+        ```
+    
+        This adds a new s3 remote entry, named `origin`, to the DVC configuration, and it points to the S3 url we created on HuggingFace `s3://learn_dvc`. As you can see in the screenshot, this command edits the `.dvc/config` file.
+
+    *   Then, we executed this command:
+
+        ```{.bash filename="bash"}
+        dvc remote modify origin endpointurl https://younesboukacem.s3.hf.co²
+        ```
+        This command set the `origin` remote we just created to use the endpoint url of the S3 bucket we created on HuggingFace. As you can see in the screenshot, this command also edits the `.dvc/config` file.
+        
+    
+    *   The third command is:
+    
+        ```{.bash filename="bash"}
+        dvc remote modify --local origin profile hf
+        ```
+
+        This command set the `origin` remote we just created to use the aws profile `hf` that we stored in our home folder at `~/.aws/config` and `~/.aws/credentials`. As you can see in the screenshot, this command edits the `.dvc/config.local` file, which is not tracked by Git, since it is a user specific configuration file not meant to be shared with others.
+
+    *   Then, we executed this command:
+
+        ```{.bash filename="bash"}
+        dvc push
+        ```
+
+        This command pushes the data files from DVC's cache to the remote storage. In our case, it will push one file: the cached, hash-named copy of our `corpus.csv` file. The result can be seen in HuggingFace's S3 bucket:
+
+        ![](hf_s3_after_first_push.png){.border .shadow-sm .rounded}
+    
+    *   Finally, We do not forget to add, commit, and push the changes to the DVC configuration file (` .dvc/config`) via Git.
+
+4.  Having pushed the data, I demonstrate here how to pull it back from HuggingFace after cloning the GitHub repository as if I were a new collaborator:
+
+![](dvc_pull.png){.border  .shadow-sm .rounded}
+
+# Mini-project: Setting up DVC on an Android device {#sec-mini-project}
+
+I am planning on reading and annotating some pdf books on my computer, and I would like to save my progress and be able to continue reading them from my phone when I am AFK. DVC is a perfect tool for this. The setup on pc is similar to what I explained in @sec-DVC-crash-course, but the setup on Android is a bit more tricky, and I will explain it here:
+
+1.  First, install the termux app from the Google Play Store. This app provides a shell environment (normally bash) on Android, which we will use to run our terminal commands:
+
+![](termux_install.png){.border .shadow-sm .rounded}
+
+2.  When opening termux, you will land on a shell prompt. While it feels "linux-like", termux doesn't actually provide a full linux environment in the traditional sense, as it lacks some libraries that are usually present in a linux system and which are needed to run some software, including DVC. Thus, we need a containerized linux environment (like a `debian` for example) inside termux, and we can achieve this via the `proot-distro` package:
+
+    ```{.bash filename="bash"}
+    pkg update && pkg upgrade
+    pkg install proot-distro
+    ```
+    :::{.callout-note title="Note"}
+    `pkg` is a wrapper for the `apt` package manager, which is used to install software packages on termux.
+    :::
+
+3. Now, we can install a `debian` distribution inside termux via:
+
+    ```{.bash filename="bash"}
+    proot-distro install debian
+    ```
+
+4.  We can now enter the `debian` distribution via:
+
+    ```{.bash filename="bash"}
+    proot-distro login debian
+    ```
+
+5. Once inside `debian`, we install git as well as python utilities:
+
+    ```{.bash filename="bash"}
+    apt update && apt upgrade
+    apt install git pipx
+    ```
+6.  We can now install DVC with s3 support via pipx:
+
+    ```{.bash filename="bash"}
+    pipx install "dvc[s3]"
+    ```
+7.  Now that we have a debian container with all required software installed, we can start using Git and DVC inside it to clone our project folder inside or Android phone following the exact same steps as we would do on a regular linux machine.
+
+    However, before we go ahead and do that, there is a little consideration to take into account: the files that we create from within the debian container will be stored in the container's filesystem, which is not accessible from outside the container. This means for example that when I pull the `corpus.csv` file from HuggingFace via DVC, I won't be able to open it from Android's default file picker, which is a problem because I want to read the pdf books from my phone.
+    
+    To solve this, we can mount a folder from Android's filesystem into the debian container, so that any file created inside that folder from within the container will be accessible from outside the container. This can be done via the `--bind` option of the `proot-distro login` command:
+
+    ```{.bash filename="bash"}
+    exit # Exit the debian container if you are still inside it, and go back to the termux shell's home folder
+    mkdir projects # Create a general purpose `projects` folder. This is the one we will mount into the debian container
+    proot-distro login debian --bind $HOME/projects:/root/projects # Login with the mounted `projects` folder
+    ```
+8. Now, inside `debian`, you will find the `projects` folder at `/root/projects`, and any file created inside it will be accessible from termux home folder, and thus from Android's default file picker.
+
+:::{.callout-important title="Important"}
+Don't forget to configure the `~/.aws/config` and `~/.aws/credentials` files inside the debian container, as well as doing `dvc remote modify --local origin profile <profile-name>`, as explained in @sec-DVC-crash-course, so that DVC can access the HuggingFace S3 bucket.
+:::
+
+# Conclusion
+
+Maybe one day...in the mean time:
+
+![](../..)
+
+
+

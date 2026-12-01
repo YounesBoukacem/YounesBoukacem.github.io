@@ -30,6 +30,7 @@ website:
 
 format:
   html:
+    include-in-header: artifacts/preview-scroll.html
     theme:
       light: [united, artifacts/light.scss]
       dark: [darkly, artifacts/dark.scss]

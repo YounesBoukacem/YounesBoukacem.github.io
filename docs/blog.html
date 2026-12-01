@@ -103,6 +103,21 @@ ul.task-list li input[type="checkbox"] {
     }
   });
   </script>
+<script>
+  // Only on the local preview server, not the published site
+  if (["localhost", "127.0.0.1"].includes(location.hostname)) {
+    const key = "scroll:" + location.pathname;
+
+    window.addEventListener("beforeunload", () => {
+      sessionStorage.setItem(key, window.scrollY);
+    });
+
+    window.addEventListener("load", () => {
+      const y = sessionStorage.getItem(key);
+      if (y !== null) window.scrollTo(0, Number(y));
+    });
+  }
+</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -392,7 +407,7 @@ window.Quarto = {
 
 <div class="quarto-listing quarto-listing-container-default" id="listing-listing">
 <div class="list quarto-listing-default">
-<div class="quarto-post image-right" data-index="0" data-categories="c29mdHdhcmUlMkNkYXRhJTIwc2NpZW5jZQ==" data-listing-date-sort="1795474800000" data-listing-file-modified-sort="1795567645916" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="3" data-listing-word-count-sort="502">
+<div class="quarto-post image-right" data-index="0" data-categories="c29mdHdhcmUlMkNkYXRhJTIwc2NpZW5jZQ==" data-listing-date-sort="1795474800000" data-listing-file-modified-sort="1796127981225" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="15" data-listing-word-count-sort="2904">
 <div class="thumbnail"><a href="./posts/0 - Basic data versionning workflow with DVC/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/0 - Basic data versionning workflow with DVC/front_image.png" class="thumbnail-image">
@@ -400,7 +415,7 @@ window.Quarto = {
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/0 - Basic data versionning workflow with DVC/index.html" class="no-external-icon">0 - Basic data versionning workflow with DVC</a>
+<a href="./posts/0 - Basic data versionning workflow with DVC/index.html" class="no-external-icon">0 - Basic management workflow for data files with DVC</a>
 </h3>
 <div class="listing-categories">
 
@@ -411,7 +426,7 @@ window.Quarto = {
 </div>
 <div class="listing-description">
 <a href="./posts/0 - Basic data versionning workflow with DVC/index.html" class="no-external-icon">
-<p>This post describes a basic workflow for data versioning using DVC.</p>
+<p>This post describes the basics of managing data files using the DVC tool via a step-by-step example.</p>
 </a>
 </div>
 </div>
