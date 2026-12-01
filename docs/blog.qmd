@@ -1,8 +1,0 @@
----
-title: Blog posts
-listing:
-    contents: posts
-    sort: "date"
-    type: default
-    categories: true
----
