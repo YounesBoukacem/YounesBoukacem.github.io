@@ -379,7 +379,6 @@ Don't forget to configure the `~/.aws/config` and `~/.aws/credentials` files ins
 # Conclusion
 
 Maybe one day... in the meantime:
-![](../../artifacts/mascot_transparent.png){width=50% fig-align="center"}
-
+![](../../artifacts/mascot_bg.png){.border .shadow-sm .rounded}
 
 
