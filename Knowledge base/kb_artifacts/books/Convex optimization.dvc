@@ -1,0 +1,6 @@
+outs:
+- md5: a6f0577b3abe4c72de4748ab4f40c7c6.dir
+  size: 6561377
+  nfiles: 2
+  hash: md5
+  path: Convex optimization

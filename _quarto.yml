@@ -20,13 +20,13 @@ website:
       - text: Blog
         href: blog.qmd
       - text: Knowledge base
-        href: Knowledge base/Knowledge base.qmd
+        href: Knowledge base/content/Knowledge base.qmd
 
   sidebar:
     - title: Knowledge base
       style: floating
       contents:
-        - auto: Knowledge base/**
+        - auto: Knowledge base/content/**
 
 format:
   html:

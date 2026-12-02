@@ -28,8 +28,8 @@
     "text": "3.4 Syncing the data files with a remote storage\nThe real magic begins here: the most important feature that DVC provides is the ability to sync the cache with a remote storage, which can be a cloud storage such as Google Drive, Amazon S3, Azure Blob Storage, etc. This allows us to have a backup of our data files and to share them with others easily.\nTo demonstrate this, I will use HuggingFace Hub as a remote storage:\n\nFirst, I create an S3 bucket on HuggingFace for this project:\n\n\n\n\n\n\n\n\n\n\n\n\n\nTo interact with this S3 bucket from my local machine, I will need to create an access token on HuggingFace, and generate S3 credentials from that access token:\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nAs the last screenshot shows, HuggingFace directly gives us the AWS profile and credentials to be saved in our local ~/.aws/config and ~/.aws/credentials files respectively, which we need to do in order to be able to access the S3 bucket from our local machine.\nHaving created the S3 bucket in HuggingFace, and configured the AWS profile and credentials in my home folder, we can now configure DVC in our project folder to use this S3 bucket as a remote storage:\n\nA few explanations on the commands executed in the screenshot above:\n\nThe first command is:\n\n\nbash\n\ndvc remote add --default origin s3://learn_dvc\n\nThis adds a new S3 remote entry, named origin, to the DVC configuration, and it points to the S3 URL we created on HuggingFace s3://learn_dvc. As you can see in the screenshot, this command edits the .dvc/config file.\nThen, we executed this command:\n\n\nbash\n\ndvc remote modify origin endpointurl https://younesboukacem.s3.hf.co\n\nThis command sets the origin remote we just created to use the endpoint URL of the S3 bucket we created on HuggingFace. As you can see in the screenshot, this command also edits the .dvc/config file.\nThe third command is:\n\n\nbash\n\ndvc remote modify --local origin profile hf\n\nThis command sets the origin remote we just created to use the AWS profile hf that we stored in our home folder at ~/.aws/config and ~/.aws/credentials. As you can see in the screenshot, this command edits the .dvc/config.local file, which is not tracked by Git, since it is a user-specific configuration file not meant to be shared with others.\nThen, we executed this command:\n\n\nbash\n\ndvc push\n\nThis command pushes the data files from DVC’s cache to the remote storage. In our case, it will push one file: the cached, hash-named copy of our corpus.csv file. The result can be seen in HuggingFace’s S3 bucket:\n\nFinally, we must not forget to add, commit, and push the changes to the DVC configuration file (.dvc/config) via Git.\n\nHaving pushed the data, I demonstrate here how to pull it back from HuggingFace after cloning the GitHub repository as if I were a new collaborator:"
   },
   {
-    "objectID": "Knowledge base/Mathematics/0 - Welcome.html",
-    "href": "Knowledge base/Mathematics/0 - Welcome.html",
+    "objectID": "Knowledge base/content/Mathematics/0 - Welcome.html",
+    "href": "Knowledge base/content/Mathematics/0 - Welcome.html",
     "title": "Younes Boukacem",
     "section": "",
     "text": "welcome on board",
@@ -40,8 +40,8 @@
     ]
   },
   {
-    "objectID": "Knowledge base/Physics/1 - What is physics.html",
-    "href": "Knowledge base/Physics/1 - What is physics.html",
+    "objectID": "Knowledge base/content/Physics/1 - What is physics.html",
+    "href": "Knowledge base/content/Physics/1 - What is physics.html",
     "title": "Younes Boukacem",
     "section": "",
     "text": "what is computer science",
@@ -52,8 +52,8 @@
     ]
   },
   {
-    "objectID": "Knowledge base/Computer science/0 - Welcome.html",
-    "href": "Knowledge base/Computer science/0 - Welcome.html",
+    "objectID": "Knowledge base/content/Computer science/0 - Welcome.html",
+    "href": "Knowledge base/content/Computer science/0 - Welcome.html",
     "title": "Younes Boukacem",
     "section": "",
     "text": "welcome on board",
@@ -78,8 +78,8 @@
     "text": "0 - Basic management workflow for data files with DVC\n\n\n\nsoftware\n\ndata science\n\n\n\n\nThis post describes the basics of managing data files using the DVC tool via a step-by-step example.\n\n\n\n\n\n\nNov 24, 2026\n\n\n\n\n\nNo matching items"
   },
   {
-    "objectID": "Knowledge base/Knowledge base.html",
-    "href": "Knowledge base/Knowledge base.html",
+    "objectID": "Knowledge base/content/Knowledge base.html",
+    "href": "Knowledge base/content/Knowledge base.html",
     "title": "Knowledge base",
     "section": "",
     "text": "Welcome to my knowledge base! This is a collection of my notes, ideas, and resources on various topics. I hope you find it useful and informative.\nThis is the homepage of the knowledge base, which explains how the knowledge base is organized and how to navigate it.",
@@ -88,8 +88,8 @@
     ]
   },
   {
-    "objectID": "Knowledge base/Knowledge base.html#research-areas-within-scientific-fields",
-    "href": "Knowledge base/Knowledge base.html#research-areas-within-scientific-fields",
+    "objectID": "Knowledge base/content/Knowledge base.html#research-areas-within-scientific-fields",
+    "href": "Knowledge base/content/Knowledge base.html#research-areas-within-scientific-fields",
     "title": "Knowledge base",
     "section": "1.1 Research areas within scientific fields",
     "text": "1.1 Research areas within scientific fields\nScientific fields (SFs) can be further divided into research areas (RAs). For example, the scientific field of Mathematics can be divided into the following research areas:\n\nMathematics &gt; Pure Mathematics\nMathematics &gt; Applied Mathematics\nMathematics &gt; Computational Mathematics",
@@ -98,8 +98,8 @@
     ]
   },
   {
-    "objectID": "Knowledge base/Knowledge base.html#the-table-of-contents-of-the-knowledge-base",
-    "href": "Knowledge base/Knowledge base.html#the-table-of-contents-of-the-knowledge-base",
+    "objectID": "Knowledge base/content/Knowledge base.html#the-table-of-contents-of-the-knowledge-base",
+    "href": "Knowledge base/content/Knowledge base.html#the-table-of-contents-of-the-knowledge-base",
     "title": "Knowledge base",
     "section": "1.2 The table of contents of the knowledge base",
     "text": "1.2 The table of contents of the knowledge base\nThe table of contents of the knowledge base is automatically generated based on the structure of the knowledge base. It is organized by scientific field and research area.\n\n1.2.1 A research area is loosely defined\nIt should be noted that a research area is loosely defined and can be further divided into sub-areas. For example, the research area of Mathematics &gt; Pure Mathematics can be further divided into the following sub-areas:\n\nMathematics &gt; Pure Mathematics &gt; Algebra\nMathematics &gt; Pure Mathematics &gt; Analysis\nMathematics &gt; Pure Mathematics &gt; Geometry\n\n\n\n1.2.2 The research areas can span theoretical and applied research\nFor example, the research area of Mathematics &gt; Applied Mathematics can include both theoretical and applied aspects of mathematics.",
@@ -108,8 +108,8 @@
     ]
   },
   {
-    "objectID": "Knowledge base/Knowledge base.html#text-and-equations",
-    "href": "Knowledge base/Knowledge base.html#text-and-equations",
+    "objectID": "Knowledge base/content/Knowledge base.html#text-and-equations",
+    "href": "Knowledge base/content/Knowledge base.html#text-and-equations",
     "title": "Knowledge base",
     "section": "2.1 Text and equations",
     "text": "2.1 Text and equations\nTextual content and mathematical equations are certainly the most frequent type of content.\n\n2.1.1 Textual content\nFor example, you can write a paragraph of text like this:\n`` The riemann hypothesis was initially proposed by Bernhard Riemann in 1859. It is a conjecture about the distribution of the zeros of the Riemann zeta function, which is a complex function that encodes information about the prime numbers. The hypothesis states that all non-trivial zeros of the zeta function have a real part equal to 1/2. This conjecture has profound implications for number theory and has been the subject of extensive research and study. ”\n\n\n2.1.2 Equations\nFor example, you can find equations like this:\n\\[\n\\int_{0}^{\\infty} \\frac{x^{n-1}}{e^x - 1} dx = \\Gamma(n) \\zeta(n)\n\\]",
@@ -118,8 +118,8 @@
     ]
   },
   {
-    "objectID": "Knowledge base/Knowledge base.html#images-and-videos",
-    "href": "Knowledge base/Knowledge base.html#images-and-videos",
+    "objectID": "Knowledge base/content/Knowledge base.html#images-and-videos",
+    "href": "Knowledge base/content/Knowledge base.html#images-and-videos",
     "title": "Knowledge base",
     "section": "2.2 Images and videos",
     "text": "2.2 Images and videos\nMore complex content can be found in the knowledge base articles, such as images and videos.\n\n2.2.1 Images\nFor example, you can find images like this:\n\n\n\nExample Image\n\n\n\n\n2.2.2 Videos\nYou may also find videos like these:",
@@ -128,8 +128,8 @@
     ]
   },
   {
-    "objectID": "Knowledge base/Computer science/1 - What is computer science.html",
-    "href": "Knowledge base/Computer science/1 - What is computer science.html",
+    "objectID": "Knowledge base/content/Computer science/1 - What is computer science.html",
+    "href": "Knowledge base/content/Computer science/1 - What is computer science.html",
     "title": "Younes Boukacem",
     "section": "",
     "text": "what is computer science",
@@ -140,8 +140,8 @@
     ]
   },
   {
-    "objectID": "Knowledge base/Physics/0 - Welcome.html",
-    "href": "Knowledge base/Physics/0 - Welcome.html",
+    "objectID": "Knowledge base/content/Physics/0 - Welcome.html",
+    "href": "Knowledge base/content/Physics/0 - Welcome.html",
     "title": "Younes Boukacem",
     "section": "",
     "text": "welcome on board",
@@ -152,8 +152,8 @@
     ]
   },
   {
-    "objectID": "Knowledge base/Mathematics/1 - What are mathematics.html",
-    "href": "Knowledge base/Mathematics/1 - What are mathematics.html",
+    "objectID": "Knowledge base/content/Mathematics/1 - What are mathematics.html",
+    "href": "Knowledge base/content/Mathematics/1 - What are mathematics.html",
     "title": "Younes Boukacem",
     "section": "",
     "text": "what is computer science",
